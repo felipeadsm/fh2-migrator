@@ -1,0 +1,35 @@
+# Credenciais — NUNCA versionar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials*
+
+# Estado, dados e temporários da migração
+migration_state/
+downloads/
+tmp/
+*.db
+*.sqlite*
+*.log
+reports/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+data/
+*.egg-info/
+build/
+dist/
+
+# Instruções e documentos locais
+CLAUDE.local.md
+AGENTS.local.md
+.claude/
+*.docx
+~$*

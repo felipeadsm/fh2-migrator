@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.git
+.venv
+data/
+downloads/
+migration_state/
+reports/
+tmp/
+__pycache__

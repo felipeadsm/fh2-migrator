@@ -1,0 +1,47 @@
+# Uso:  docker compose run --rm fh2mig analyze
+# Credenciais vêm do .env local (ignorado pelo git). Nada de segredo neste arquivo.
+#
+# Modelos 3D obj/ply/normal_ply: o OP só aceita 3D Tiles. Use o serviço fh2mig-3d (mesma imagem + numpy/trimesh/pyproj):
+#   docker compose run --rm fh2mig-3d convert-models --dry-run
+#   docker compose run --rm fh2mig-3d upload --groups models --experimental --convert-models
+name: fh2-migrator
+
+services:
+  fh2mig:
+    image: fh2mig
+    build: .
+    # evita arquivos root-owned no volume: UID=$(id -u) GID=$(id -g) docker compose run ...
+    user: "${UID:-1000}:${GID:-1000}"
+    env_file:
+      - .env
+      - path: .env.onprem   # opcional: destino (OP); o último arquivo vence
+        required: false
+    environment:
+      DOWNLOAD_DIR: /data/downloads
+      STATE_DB: /data/state/state.db
+      REPORT_DIR: /data/reports
+    volumes:
+      - type: bind
+        source: ${HOST_DATA_DIR:-./data}
+        target: /data
+
+  fh2mig-3d:
+    image: fh2mig-3d
+    profiles: ["3d"]   # fora do `docker compose build/up` padrão; `run fh2mig-3d` ativa o perfil sozinho
+    build:
+      context: .
+      args:
+        EXTRAS: dev,convert3d
+    user: "${UID:-1000}:${GID:-1000}"
+    env_file:
+      - .env
+      - path: .env.onprem   # opcional: destino (OP); o último arquivo vence
+        required: false
+    environment:
+      DOWNLOAD_DIR: /data/downloads
+      STATE_DB: /data/state/state.db
+      REPORT_DIR: /data/reports
+    volumes:
+      - type: bind
+        source: ${HOST_DATA_DIR:-./data}
+        target: /data
